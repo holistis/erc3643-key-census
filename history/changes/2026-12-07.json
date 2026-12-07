@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-07",
+ "compared_with": "2026-11-30",
+ "tokens_before": 3475,
+ "tokens_after": 3494,
+ "added_count": 19,
+ "changed_count": 2,
+ "activated": 4,
+ "deactivated": 0,
+ "transitions": {},
+ "added": [
+  "ethereum:0x2a3b177f407a9a0382cfe000356662aebabe484b",
+  "ethereum:0x4fd79b9b24612f1935c7021feb732f8beea2b341",
+  "polygon:0x0afce6d14bd914c0c82353de98a79289e450bb3e",
+  "polygon:0x1be15aecbba771c4e07dd1d30df805f1d2d48de8",
+  "polygon:0x32317b33c49132823f671f2e8bdb5e42fe1dc5bd",
+  "polygon:0x381a9ba307b9b122b50d0d32b8162dc43720ba1c",
+  "polygon:0x396c8904622ba5ada361e18111ef795e17fe8478",
+  "polygon:0x3e9fcce31de4014897b53ad1bc2d48c3928915e9",
+  "polygon:0x40875143872c389443fe1758e5d7eaf39e1a4ea3",
+  "polygon:0x5a666b2fd0141ee91b0af78a18d73544c950d271",
+  "polygon:0x672d202efcfa12a76413c8c96ccab12df67e7285",
+  "polygon:0x79d2802801bf1147d3f85d99d80a9a01e599d02b",
+  "polygon:0x7e684298773881cff6900a5aab1022860184fe53",
+  "polygon:0x91ff3c034ccbd089427e577c346ed2bf919d4be1",
+  "polygon:0xaadfc1c18cdffbb81b49f97888e7d943be64cf52",
+  "polygon:0xb98fbac15b524f7c4e2649d3c4767ad9b5278278",
+  "polygon:0xd55fe745a22b9c6b3ed36754adc1ffbcc60e457d",
+  "polygon:0xe5618ab67baab9af9ed636d04383f06b910c7d3b",
+  "polygon:0xf2a60f4f9ef0ec147bcbfc199f80096267e97371"
+ ],
+ "changed": [
+  {
+   "key": "polygon:0x8ff12a3e830bd7f21335ce051816166b73504a0f",
+   "was": "account_direct:0x8d2d9a0db9aebd39a86f31ca902d46e3109e8bf4",
+   "now": "account_direct:0x9024bfc31638fcaf3592f307b1f8ec07c40d5db1"
+  },
+  {
+   "key": "polygon:0xd03917a60a5da997f1c27fd7e5becb7a754ab6eb",
+   "was": "account_direct:0x8d2d9a0db9aebd39a86f31ca902d46e3109e8bf4",
+   "now": "account_direct:0x9024bfc31638fcaf3592f307b1f8ec07c40d5db1"
+  }
+ ]
+}
