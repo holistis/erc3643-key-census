@@ -39,7 +39,7 @@ export async function runAgents(ownerRows, { logUrls = DEFAULT_LOG_RPC, rpcUrls 
     const { W } = await resolveWorld(ch, all);
     for (const t of toks) {
       const list = (agents.get(t.token) || []).map((address) => {
-        const c = classify(t.token, address, W);
+        const c = classify("", address, W); // agent == t.token is not self-owned; follow agent.owner()
         return { address, type: c.type, controller: c.controller || null, detail: c.detail || null };
       });
       const row = { net, token: t.token, active: t.active, owner_type: t.type, agents: list, level: null };

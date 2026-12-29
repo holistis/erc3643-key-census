@@ -44,6 +44,16 @@ export function mutations(baseTokens) {
     ["unknown network", edit((r) => { r[0].net = "solana"; })],
     ["active flag flipped", edit((r) => { r[find(r, (x) => x.active === true)].active = false; })],
     ["supply changed (active no longer follows)", edit((r) => { r[find(r, (x) => x.active === true)].supply = "0"; })],
+    ["invalid factory address", edit((r) => { r[0].factory = "not-an-address"; })],
+    ["e7702 true on non-account", edit((r) => { r[find(r, (x) => x.type === "safe_multisig")].e7702 = true; })],
+    ["paused is a string", edit((r) => { r[find(r, (x) => x.active === true)].paused = "true"; })],
+    ["duplicate address in chain", edit((r) => { const x = r[find(r, (t) => t.type === "account_via_contract")]; x.chain = [x.owner, x.owner, x.controller]; })],
+    ["non-null detail on account_direct", edit((r) => { r[find(r, (x) => x.type === "account_direct")].detail = { threshold: 2, n: 3 }; })],
+    ["summary.json measured.unique tampered", (f) => { const s = JSON.parse(f["data/summary.json"]); s.measured.unique = 999999; f["data/summary.json"] = JSON.stringify(s, null, 1) + "\n"; }],
+    ["discovery.json events tampered", (f) => { const d = JSON.parse(f["data/discovery.json"]); d.nets.polygon.events = 999999; f["data/discovery.json"] = JSON.stringify(d, null, 1) + "\n"; }],
+    ["discovery.json topic0 tampered", (f) => { const d = JSON.parse(f["data/discovery.json"]); d.topic0 = "0x" + "00".repeat(32); f["data/discovery.json"] = JSON.stringify(d, null, 1) + "\n"; }],
+    ["history/latest.json active flags all cleared", (f) => { const l = JSON.parse(f["history/latest.json"]); for (const x of l) x.active = false; f["history/latest.json"] = JSON.stringify(l, null, 1) + "\n"; }],
+    ["history/series.csv last row percentages flipped", (f) => { const lines = f["history/series.csv"].trim().split("\n"); const p = lines[lines.length - 1].split(","); p[5] = "0"; p[6] = "100"; lines[lines.length - 1] = p.join(","); f["history/series.csv"] = lines.join("\n") + "\n"; }],
     ["number changed in summary.json", (f) => { const s = JSON.parse(f["data/summary.json"]); s.summary.tokens += 1; f["data/summary.json"] = JSON.stringify(s, null, 1) + "\n"; }],
     ["number changed in the README", (f) => { f["README.md"] = f["README.md"].replace(/"single_key_pct_all":[0-9.]+/, '"single_key_pct_all":50'); }],
     ["discarded count changed in the README", (f) => { f["README.md"] = f["README.md"].replace(/"transport_failures":\d+/, '"transport_failures":99'); }],
@@ -157,12 +167,18 @@ export function reseal(f) {
   f["data/tokens.csv"] = csvText(rows);
   const summaryObj = JSON.parse(f["data/summary.json"]);
   summaryObj.summary = s;
+  // measured.unique describes the rows; keep it consistent so a resealed row mutation is only seen by the row checks
+  if (summaryObj.measured && summaryObj.measured.unique !== undefined) {
+    const delta = rows.length - summaryObj.measured.unique;
+    summaryObj.measured.unique = rows.length;
+    if (Number.isInteger(summaryObj.measured.list_lines)) summaryObj.measured.list_lines += delta;
+  }
   f["data/summary.json"] = JSON.stringify(summaryObj, null, 1) + "\n";
   try {
     const disc = JSON.parse(f["data/discovery.json"]);
     for (const net of ["polygon", "ethereum"]) {
       const mine = rows.filter((r) => r.net === net);
-      if (disc.nets?.[net]) { disc.nets[net].unique_tokens = mine.length; disc.nets[net].distinct_factories = new Set(mine.map((r) => r.factory)).size; }
+      if (disc.nets?.[net]) { disc.nets[net].unique_tokens = mine.length; disc.nets[net].distinct_factories = new Set(mine.map((r) => r.factory)).size; if (Number.isInteger(disc.nets[net].duplicates_skipped)) disc.nets[net].events = mine.length + disc.nets[net].duplicates_skipped; }
     }
     f["data/discovery.json"] = JSON.stringify(disc, null, 1) + "\n";
   } catch { /* no discovery file in this copy */ }
@@ -197,7 +213,7 @@ export function selftest(log = console.log) {
   if (!control.ok) { log("SELFTEST FAILS: the untouched copy is already red: " + control.errors[0]); rmSync(dir, { recursive: true, force: true }); return { ok: false, caught: 0, total: 0 }; }
   const raw = mutations(base["data/tokens.json"]);
   // the same row-level mutations again, but resealed: summary, fingerprint and README are consistent with the broken rows
-  const rowLevel = ["fake id", "flipped statement", "duplicate", "swapped", "variant", "invalid type", "owner missing", "unknown network", "active flag", "supply changed", "self_owned", "cycle row"];
+  const rowLevel = ["fake id", "flipped statement", "duplicate", "swapped", "variant", "invalid type", "owner missing", "unknown network", "active flag", "supply changed", "self_owned", "cycle row", "invalid factory", "e7702 true", "paused is a string", "duplicate address in chain", "non-null detail"];
   const sealed = raw
     .filter(([name]) => rowLevel.some((k) => name.startsWith(k)))
     .map(([name, mutate]) => [name + " (resealed, only the row checks can see it)", (f) => { mutate(f); reseal(f); }]);
